@@ -428,6 +428,37 @@ button:hover { opacity: .85; }
     <p>Ainda não existem movimentos registados.</p>
 </div>
 
+<div class="card" style="margin-top:20px;">
+    <h3>📦 Registar Movimento de Stock</h3>
+
+    <label>Produto</label>
+    <select id="produtoMovimento">
+        <option value="">Selecionar produto</option>
+    </select>
+
+    <label>Tipo de movimento</label>
+    <select id="tipoMovimento">
+        <option value="entrada">Entrada de Stock</option>
+        <option value="saida">Saída de Stock</option>
+    </select>
+
+    <label>Quantidade</label>
+    <input type="number" id="quantidadeMovimento"
+        min="1" placeholder="Quantidade">
+
+    <label>Responsável</label>
+    <input type="text" id="responsavelMovimento"
+        placeholder="Nome do funcionário">
+
+    <label>Motivo</label>
+    <input type="text" id="motivoMovimento"
+        placeholder="Ex.: Compra de mercadoria">
+
+    <button onclick="registarMovimento()">
+        Registar Movimento
+    </button>
+</div>
+
     </div>
 </section>
 
