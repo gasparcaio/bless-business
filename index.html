@@ -2,32 +2,341 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>BLESS Gestão</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      text-align: center;
-    }
-    main { padding: 30px; }
-    h1 { color: #d5ad55; }
-    p { color: #cbd5e1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>BLESS Gestão | Business Technology</title>
+
+<style>
+:root {
+  --bg: #101827;
+  --panel: #192538;
+  --gold: #d5ad55;
+  --white: #ffffff;
+  --muted: #9aa9bb;
+  --green: #32c48d;
+  --red: #f07171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+}
+.layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 245px;
+  background: #0b1220;
+  padding: 25px 17px;
+  flex-shrink: 0;
+}
+.logo {
+  color: var(--gold);
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+.subtitle {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin: 5px 0 35px;
+}
+.menu a {
+  display: block;
+  padding: 13px;
+  margin: 7px 0;
+  color: #bdc9d8;
+  text-decoration: none;
+  border-radius: 8px;
+}
+.menu a:hover, .menu a.active {
+  background: #26354a;
+  color: var(--gold);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+h1 { font-size: 25px; margin: 0 0 7px; }
+.muted { color: var(--muted); font-size: 13px; }
+.profile {
+  background: var(--panel);
+  padding: 11px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+}
+.card {
+  background: var(--panel);
+  padding: 20px;
+  border-radius: 13px;
+  border: 1px solid #29384c;
+}
+.card-label { color: var(--muted); font-size: 13px; }
+.value {
+  font-size: 25px;
+  font-weight: bold;
+  margin: 13px 0 7px;
+}
+.gold { color: var(--gold); }
+.green { color: var(--green); }
+.red { color: var(--red); }
+.section {
+  margin-top: 27px;
+}
+.section-title {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+.content-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 17px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th, td {
+  padding: 14px 9px;
+  text-align: left;
+  border-bottom: 1px solid #304056;
+}
+th { color: var(--muted); font-weight: normal; }
+.stock-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #304056;
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+button {
+  background: var(--gold);
+  color: #101827;
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { opacity: .85; }
+.notice {
+  margin-top: 15px;
+  color: var(--gold);
+  font-size: 13px;
+  min-height: 18px;
+}
+.footer {
+  margin-top: 35px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.mobile-menu { display: none; }
+
+@media(max-width: 950px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media(max-width: 650px) {
+  .layout { display: block; }
+  .sidebar { display: none; width: 100%; }
+  .sidebar.open { display: block; }
+  .main { padding: 18px; }
+  .mobile-menu { display: block; }
+  .topbar { align-items: flex-start; }
+  .profile { display: none; }
+  .content-grid { grid-template-columns: 1fr; }
+  h1 { font-size: 21px; }
+  .value { font-size: 21px; }
+  table { min-width: 500px; }
+  .table-wrap { overflow-x: auto; }
+}
+</style>
 </head>
+
 <body>
-  <main>
-    <h1>BLESS Gestão</h1>
-    <p>Gestão inteligente para o seu negócio.</p>
-    <p>Vendas · Stock · Despesas</p>
-    <small>BLESS BUSINESS TECHNOLOGY</small>
-  </main>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo">BLESS</div>
+  <div class="subtitle">BUSINESS TECHNOLOGY</div>
+
+  <nav class="menu">
+    <a class="active" href="#inicio">▦ Dashboard</a>
+    <a href="#vendas">▤ Vendas</a>
+    <a href="#stock">▣ Stock</a>
+    <a href="#despesas">↘ Despesas</a>
+    <a href="#relatorios">▥ Relatórios</a>
+    <a href="#equipa">♙ Utilizadores</a>
+  </nav>
+</aside>
+
+<main class="main" id="inicio">
+
+  <header class="topbar">
+    <div>
+      <button class="mobile-menu" onclick="toggleMenu()">☰ Menu</button>
+      <h1>Dashboard</h1>
+      <div class="muted">Bem-vindo ao BLESS Gestão</div>
+    </div>
+    <div class="profile">♙ Gerente | Administrador</div>
+  </header>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-label">Faturação</div>
+      <div class="value gold">125.000 Kz</div>
+      <div class="muted">Vendas registadas</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Lucro estimado</div>
+      <div class="value green">42.000 Kz</div>
+      <div class="muted">Resultado demonstrativo</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Total de vendas</div>
+      <div class="value">38</div>
+      <div class="muted">Operações demonstrativas</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Despesas</div>
+      <div class="value red">35.000 Kz</div>
+      <div class="muted">Despesas demonstrativas</div>
+    </div>
+  </section>
+
+  <section class="section" id="vendas">
+    <div class="section-title">Ações rápidas</div>
+    <div class="card">
+      <div class="actions">
+        <button onclick="aviso('O módulo de vendas está em desenvolvimento.')">+ Nova venda</button>
+        <button onclick="aviso('O cadastro de produtos será ativado na próxima etapa.')">+ Produto</button>
+        <button onclick="aviso('O módulo de despesas está em desenvolvimento.')">+ Despesa</button>
+      </div>
+      <div class="notice" id="notice"></div>
+    </div>
+  </section>
+
+  <section class="section content-grid">
+    <div class="card">
+      <div class="section-title">Histórico de vendas</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Valor</th>
+              <th>Pagamento</th>
+              <th>Responsável</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cerveja</td>
+              <td>10.000 Kz</td>
+              <td>Dinheiro</td>
+              <td>Funcionário 01</td>
+            </tr>
+            <tr>
+              <td>Refrigerante</td>
+              <td>5.000 Kz</td>
+              <td>TPA</td>
+              <td>Funcionário 02</td>
+            </tr>
+            <tr>
+              <td>Água</td>
+              <td>3.000 Kz</td>
+              <td>Transferência</td>
+              <td>Funcionário 01</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="stock">
+      <div class="section-title">Estado do stock</div>
+      <div class="stock-item">
+        <span>Cerveja</span>
+        <span class="green">45 unidades</span>
+      </div>
+      <div class="stock-item">
+        <span>Refrigerante</span>
+        <span class="red">5 unidades</span>
+      </div>
+      <div class="stock-item">
+        <span>Água</span>
+        <span class="green">30 unidades</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="despesas">
+    <div class="card">
+      <div class="section-title">Gestão financeira</div>
+      <p class="muted">Acompanhe as entradas, saídas e resultados do estabelecimento.</p>
+      <div class="actions">
+        <button onclick="aviso('Relatórios ainda não estão ligados à base de dados.')">Consultar relatórios</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="relatorios">
+    <div class="card">
+      <div class="section-title">Relatórios</div>
+      <p class="muted">Os relatórios diários, semanais, mensais e anuais serão implementados na próxima fase.</p>
+    </div>
+  </section>
+
+  <section class="section" id="equipa">
+    <div class="card">
+      <div class="section-title">Equipa e permissões</div>
+      <p class="muted">Perfis previstos: Gerente e Funcionário.</p>
+      <p class="muted">Os acessos serão protegidos por autenticação e permissões individuais.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    BLESS BUSINESS TECHNOLOGY © 2026<br>
+    BLESS Gestão — Gestão inteligente para o seu negócio.
+    <br><br>
+    DEMONSTRAÇÃO — Dados fictícios, não utilizar para operações reais.
+  </footer>
+
+</main>
+</div>
+
+<script>
+function aviso(mensagem) {
+  document.getElementById('notice').textContent = mensagem;
+}
+function toggleMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+</script>
 </body>
 </html>
