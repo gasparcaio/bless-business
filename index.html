@@ -388,6 +388,136 @@ function aviso(mensagem) {
 function toggleMenu() {
   document.getElementById('sidebar').classList.toggle('open');
 }
+let produtos = [];
+
+try {
+    produtos = JSON.parse(localStorage.getItem("bless_produtos")) || [];
+} catch (erro) {
+    produtos = [];
+}
+
+function mostrarFormularioProduto() {
+    const formulario = document.getElementById("formularioProduto");
+
+    formulario.style.display =
+        formulario.style.display === "none" ? "block" : "none";
+}
+
+function guardarProduto() {
+    const nome = document.getElementById("nomeProduto").value.trim();
+    const categoria = document.getElementById("categoriaProduto").value.trim();
+
+    const compra = Number(document.getElementById("precoCompra").value);
+    const venda = Number(document.getElementById("precoVenda").value);
+    const quantidade = Number(document.getElementById("quantidadeProduto").value);
+    const minimo = Number(document.getElementById("stockMinimo").value);
+
+    if (!nome || !categoria) {
+        alert("Preenche o nome e a categoria do produto.");
+        return;
+    }
+
+    if (
+        !Number.isFinite(compra) || compra <= 0 ||
+        !Number.isFinite(venda) || venda <= 0 ||
+        !Number.isFinite(quantidade) || quantidade < 0 ||
+        !Number.isFinite(minimo) || minimo < 0
+    ) {
+        alert("Verifica os preços, a quantidade e o stock mínimo.");
+        return;
+    }
+
+    const maiorCodigo = produtos.reduce((maior, produto) => {
+        const numero = Number(produto.codigo.split("-")[1]) || 0;
+        return Math.max(maior, numero);
+    }, 0);
+
+    const codigo = "BLS-" + String(maiorCodigo + 1).padStart(4, "0");
+
+    const produto = {
+        codigo,
+        nome,
+        categoria,
+        compra,
+        venda,
+        quantidade,
+        minimo
+    };
+
+    produtos.push(produto);
+
+    try {
+        localStorage.setItem("bless_produtos", JSON.stringify(produtos));
+    } catch (erro) {
+        produtos.pop();
+        alert("Não foi possível guardar. Verifica o armazenamento do navegador.");
+        return;
+    }
+
+    document.getElementById("nomeProduto").value = "";
+    document.getElementById("categoriaProduto").value = "";
+    document.getElementById("precoCompra").value = "";
+    document.getElementById("precoVenda").value = "";
+    document.getElementById("quantidadeProduto").value = "";
+    document.getElementById("stockMinimo").value = "";
+
+    document.getElementById("formularioProduto").style.display = "none";
+
+    apresentarProdutos();
+    alert("Produto cadastrado com sucesso!");
+}
+
+function apresentarProdutos() {
+    const lista = document.getElementById("listaProdutos");
+    const pesquisa = document.getElementById("pesquisaProduto")
+        .value.trim().toLowerCase();
+
+    const filtrados = produtos.filter(produto =>
+        produto.nome.toLowerCase().includes(pesquisa) ||
+        produto.codigo.toLowerCase().includes(pesquisa) ||
+        produto.categoria.toLowerCase().includes(pesquisa)
+    );
+
+    if (filtrados.length === 0) {
+        lista.innerHTML = "<p>Nenhum produto encontrado.</p>";
+        return;
+    }
+
+    lista.innerHTML = filtrados.map(produto => {
+        const estado = produto.quantidade <= produto.minimo
+            ? "⚠️ Stock baixo"
+            : "✅ Stock normal";
+
+        return `
+            <div class="stock-item">
+                <strong>${escaparTexto(produto.nome)}</strong>
+                <p>Código: ${escaparTexto(produto.codigo)}</p>
+                <p>Categoria: ${escaparTexto(produto.categoria)}</p>
+                <p>Compra: ${produto.compra.toLocaleString("pt-PT")} Kz</p>
+                <p>Venda: ${produto.venda.toLocaleString("pt-PT")} Kz</p>
+                <p>Quantidade: ${produto.quantidade}</p>
+                <p>Stock mínimo: ${produto.minimo}</p>
+                <p>${estado}</p>
+            </div>
+        `;
+    }).join("");
+}
+
+function escaparTexto(texto) {
+    return String(texto).replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caracter]);
+}
+
+document.getElementById("pesquisaProduto")
+    .addEventListener("input", apresentarProdutos);
+
+apresentarProdutos();
+
 </script>
 </body>
 </html>
