@@ -18,7 +18,21 @@
   --red: #f07171;
 }
 * { box-sizing: border-box; }
-body {
+body(
+  <div id="telaLogin">
+    <h1>BLESS GESTÃO</h1>
+    <p>Sistema de Gestão Empresarial</p>
+
+    <h3>Escolha o seu perfil</h3>
+
+    <button onclick="entrarComo('Gerente')">
+        👨‍💼 Gerente
+    </button>
+
+    <button onclick="entrarComo('Funcionário')">
+        👨‍💻 Funcionário
+    </button>
+</div>
   margin: 0;
   font-family: Arial, sans-serif;
   background: var(--bg);
