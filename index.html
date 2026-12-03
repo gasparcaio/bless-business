@@ -510,7 +510,13 @@ button:hover { opacity: .85; }
 
 </main>
 </div>
+function entrarComo(perfil) {
+    localStorage.setItem("bless_perfil", perfil);
 
+    document.getElementById("telaLogin").style.display = "none";
+
+    alert("Bem-vindo à BLESS Gestão! Perfil: " + perfil);
+}
 <script>
 function aviso(mensagem) {
   document.getElementById('notice').textContent = mensagem;
