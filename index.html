@@ -634,6 +634,144 @@ document.getElementById("pesquisaProduto")
 
 apresentarProdutos();
 
+let movimentos = [];
+
+try {
+    movimentos = JSON.parse(localStorage.getItem("bless_movimentos")) || [];
+} catch (erro) {
+    movimentos = [];
+}
+
+function atualizarSelectProdutos() {
+    const select = document.getElementById("produtoMovimento");
+    const selecionado = select.value;
+
+    select.innerHTML = '<option value="">Selecionar produto</option>';
+
+    produtos.forEach(produto => {
+        const opcao = document.createElement("option");
+        opcao.value = produto.codigo;
+        opcao.textContent = produto.nome + " (" + produto.quantidade + " disponíveis)";
+        select.appendChild(opcao);
+    });
+
+    if (produtos.some(p => p.codigo === selecionado)) {
+        select.value = selecionado;
+    }
+}
+
+function registarMovimento() {
+    atualizarSelectProdutos();
+
+    const codigo = document.getElementById("produtoMovimento").value;
+    const tipo = document.getElementById("tipoMovimento").value;
+    const quantidade = Number(document.getElementById("quantidadeMovimento").value);
+    const responsavel = document.getElementById("responsavelMovimento").value.trim();
+    const motivo = document.getElementById("motivoMovimento").value.trim();
+
+    const produto = produtos.find(p => p.codigo === codigo);
+
+    if (!produto) {
+        alert("Seleciona um produto.");
+        return;
+    }
+
+    if (!Number.isInteger(quantidade) || quantidade <= 0) {
+        alert("Indica uma quantidade inteira superior a zero.");
+        return;
+    }
+
+    if (!responsavel || !motivo) {
+        alert("Preenche o responsável e o motivo.");
+        return;
+    }
+
+    if (tipo === "saida" && quantidade > produto.quantidade) {
+        alert("Stock insuficiente! Disponível: " + produto.quantidade);
+        return;
+    }
+
+    const quantidadeAnterior = produto.quantidade;
+
+    if (tipo === "entrada") {
+        produto.quantidade += quantidade;
+    } else {
+        produto.quantidade -= quantidade;
+    }
+
+    const movimento = {
+        codigo: produto.codigo,
+        nome: produto.nome,
+        tipo,
+        quantidade,
+        responsavel,
+        motivo,
+        data: new Date().toLocaleString("pt-PT")
+    };
+
+    movimentos.unshift(movimento);
+
+    const produtosAntes = localStorage.getItem("bless_produtos");
+    const movimentosAntes = localStorage.getItem("bless_movimentos");
+
+    try {
+        localStorage.setItem("bless_produtos", JSON.stringify(produtos));
+        localStorage.setItem("bless_movimentos", JSON.stringify(movimentos));
+    } catch (erro) {
+        produto.quantidade = quantidadeAnterior;
+        movimentos.shift();
+
+        if (produtosAntes === null) {
+            localStorage.removeItem("bless_produtos");
+        } else {
+            localStorage.setItem("bless_produtos", produtosAntes);
+        }
+
+        if (movimentosAntes === null) {
+            localStorage.removeItem("bless_movimentos");
+        } else {
+            localStorage.setItem("bless_movimentos", movimentosAntes);
+        }
+
+        alert("Não foi possível guardar o movimento.");
+        return;
+    }
+
+    document.getElementById("quantidadeMovimento").value = "";
+    document.getElementById("responsavelMovimento").value = "";
+    document.getElementById("motivoMovimento").value = "";
+
+    apresentarProdutos();
+    atualizarSelectProdutos();
+    apresentarHistorico();
+
+    alert("Movimento registado com sucesso!");
+}
+
+function apresentarHistorico() {
+    const area = document.getElementById("historicoStock");
+
+    if (!movimentos.length) {
+        area.innerHTML = "<p>Ainda não existem movimentos registados.</p>";
+        return;
+    }
+
+    area.innerHTML = movimentos.map(m => `
+        <div class="stock-item">
+            <strong>${m.tipo === "entrada" ? "🟢 Entrada" : "🔴 Saída"}</strong>
+            <p>Produto: ${escaparTexto(m.nome)}</p>
+            <p>Código: ${escaparTexto(m.codigo)}</p>
+            <p>Quantidade: ${m.quantidade}</p>
+            <p>Responsável: ${escaparTexto(m.responsavel)}</p>
+            <p>Motivo: ${escaparTexto(m.motivo)}</p>
+            <p>Data: ${escaparTexto(m.data)}</p>
+        </div>
+    `).join("");
+}
+
+atualizarSelectProdutos();
+apresentarHistorico();
+
 </script>
 </body>
 </html>
